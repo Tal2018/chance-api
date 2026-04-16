@@ -303,9 +303,21 @@ def col_info(col_probs):
                    'probs':[float(pr[i]) for i in ri]}
     return info
 
+def linear_sum_assignment(cost_matrix):
+    """Hungarian Algorithm — pure Python, no scipy needed (works for 4x4)"""
+    from itertools import permutations
+    n = len(cost_matrix)
+    best_cost = float('inf')
+    best_cols = list(range(n))
+    for perm in permutations(range(n)):
+        cost = sum(cost_matrix[i][perm[i]] for i in range(n))
+        if cost < best_cost:
+            best_cost = cost
+            best_cols = list(perm)
+    return list(range(n)), best_cols
+
 def s_permopt(col_probs, src, df_tr, w_pos=1.5):
-    """★ Hungarian Algorithm"""
-    from scipy.optimize import linear_sum_assignment
+    """★ Hungarian Algorithm — pure Python implementation"""
 
     pos_aff  =build_position_affinity(df_tr)
     pos_trans=build_position_transition(df_tr,src)

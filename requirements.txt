@@ -3,5 +3,4 @@ flask-cors==6.0.2
 requests==2.32.3
 pandas==2.2.3
 numpy==2.2.5
-scipy==1.15.2
 gunicorn==23.0.0
