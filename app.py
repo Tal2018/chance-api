@@ -65,19 +65,24 @@ _cache = {'df': None, 'web': [], 'time': 0}
 CACHE_TTL = 300
 
 def fetch_web():
-    headers = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605.1.15 Mobile/15E148'}
-    r = requests.get(PAIS_URL, headers=headers, timeout=15)
-    r.encoding = 'utf-8'
-    root = ET.fromstring(r.text)
-    draws = []
-    for ch in root.iter('chance'):
-        txt = (ch.text or '').strip()
-        p = [x.strip() for x in txt.split(',')]
-        if len(p) >= 6:
-            draws.append({'date':p[0],'id':p[1].strip(),
-                          'A':p[2].strip().upper(),'B':p[3].strip().upper(),
-                          'C':p[4].strip().upper(),'D':p[5].strip().upper()})
-    return draws
+    """שולף ממפעל הפיס — מחזיר רשימה ריקה אם לא נגיש (geo-block)"""
+    try:
+        headers = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605.1.15 Mobile/15E148'}
+        r = requests.get(PAIS_URL, headers=headers, timeout=10)
+        r.encoding = 'utf-8'
+        root = ET.fromstring(r.text)
+        draws = []
+        for ch in root.iter('chance'):
+            txt = (ch.text or '').strip()
+            p = [x.strip() for x in txt.split(',')]
+            if len(p) >= 6:
+                draws.append({'date':p[0],'id':p[1].strip(),
+                              'A':p[2].strip().upper(),'B':p[3].strip().upper(),
+                              'C':p[4].strip().upper(),'D':p[5].strip().upper()})
+        return draws
+    except Exception:
+        # אתר מפעל הפיס לא נגיש (geo-block מחו"ל) — נמשיך עם נתונים מוטמעים
+        return []
 
 def get_df():
     now = datetime.now().timestamp()
